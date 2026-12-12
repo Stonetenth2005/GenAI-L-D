@@ -1,6 +1,6 @@
 # GenAI-L-D
 
-A step-by-step learning repo for building generative AI apps in Node.js with Google Gemini. Each numbered file adds one idea: a raw SDK call, an Express route, LangChain, and then a tool-calling agent that searches the web with Tavily.
+A step-by-step learning repo for building generative AI apps in Node.js with Google Gemini. Each numbered file adds one idea: a raw SDK call, an Express route, LangChain, and then tool-calling agents: one that searches the web with Tavily and one that uses a custom product-catalog tool.
 
 ## What's inside
 
@@ -13,6 +13,7 @@ A step-by-step learning repo for building generative AI apps in Node.js with Goo
 | `05_Langchain_Route.js` | Express router: `POST /langchain/generate` calls Gemini through LangChain |
 | `06_Taviliy_Integrarion.js` | Builds a LangChain agent (`createAgent`) that can use the Tavily web search tool |
 | `07_Tavily_Agent_Route.js` | Express router: `POST /agent/generate` runs the search agent |
+| `08_Custom_Tool.js` | Defines a custom `product_catalog` tool (zod schema, filters by keyword, category and USD price range) and an agent that uses it. Work in progress: not mounted in `index.js`, and it still needs imports for `createAgent` and `llm` plus a `products` data array |
 | `index.js` | Express server on port 3000 that mounts all three routers |
 | `assignments/` | Practice exercises (empty for now) |
 
@@ -70,6 +71,10 @@ curl -X POST http://localhost:3000/agent/generate \
 ## How the agent works
 
 `createAgent` runs a loop. Gemini reads the prompt and decides whether it needs current information. If it does, it calls the `tavily_search` tool, which returns up to 5 web results. Gemini then answers from those results and cites them. The system prompt tells it not to guess and to write plain-language search queries, because Tavily rejects queries that contain only `site:` operators.
+
+## Custom tool (08)
+
+`08_Custom_Tool.js` shows how to write your own tool instead of using a prebuilt one. `product_catalog` takes optional `productName`, `query`, `category`, `minPrice` and `maxPrice` fields, validated by a zod schema. It rejects a price range where the minimum is above the maximum, and returns matches as JSON. The agent's system prompt tells it to use the tool for store questions and to state only facts the tool returned.
 
 ## Notes
 
